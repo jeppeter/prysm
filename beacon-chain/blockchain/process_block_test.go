@@ -124,16 +124,18 @@ func Test_pruneAttsFromPool_Electra(t *testing.T) {
 		Signature: make([]byte, 96),
 	}
 
-	debuglog.Testf("bl\n%s", dd.Dump(bl, dd.WithIndent(4)))
+	debuglog.Testf("bl\n%s", dd.Dump(bl, dd.WithListBreakLineSize(int(0), 16), dd.WithIndent(4)))
 	rob, err := consensusblocks.NewSignedBeaconBlock(bl)
 	if err == nil {
-		debuglog.Testf("rob\n%s", dd.Dump(rob, dd.WithIndent(4)))
+		debuglog.Testf("rob\n%s", dd.Dump(rob, dd.WithListBreakLineSize(int(0), 16), dd.WithIndent(4)))
 	}
 
 	require.NoError(t, err)
 	st, _ := util.DeterministicGenesisStateElectra(t, 1024)
+	debuglog.Testf("st\n%s", dd.Dump(st, dd.WithListBreakLineSize(int(0), 16), dd.WithIndent(4)))
 	require.NoError(t, helpers.UpdateCommitteeCache(ctx, st, 0))
 	committees, err := helpers.BeaconCommittees(ctx, st, 0)
+	debuglog.Testf("committees\n%s", dd.Dump(committees, dd.WithListBreakLineSize(int(0), 16), dd.WithIndent(4)))
 	require.NoError(t, err)
 	// Sanity check to make sure the on-chain att will be decomposed
 	// into the correct number of aggregates.
@@ -143,8 +145,10 @@ func Test_pruneAttsFromPool_Electra(t *testing.T) {
 	require.LogsDoNotContain(t, logHook, "Could not prune attestations")
 
 	attsInPool := s.cfg.AttPool.UnaggregatedAttestations()
+	debuglog.Testf("attsInPool\n%s", dd.Dump(attsInPool, dd.WithListBreakLineSize(int(0), 16), dd.WithIndent(4)))
 	assert.Equal(t, 0, len(attsInPool))
 	attsInPool = s.cfg.AttPool.AggregatedAttestations()
+	debuglog.Testf("attsInPool\n%s", dd.Dump(attsInPool, dd.WithListBreakLineSize(int(0), 16), dd.WithIndent(4)))
 	require.Equal(t, 1, len(attsInPool))
 	assert.DeepEqual(t, att3, attsInPool[0])
 }
