@@ -155,9 +155,12 @@ func Test_pruneAttsFromPool_Electra(t *testing.T) {
 
 func TestStore_OnBlockBatch(t *testing.T) {
 	service, tr := minimalTestService(t)
+	//debuglog.Testf("service\n%s", dd.Dump(service, dd.WithListBreakLineSize(int(0), 16), dd.WithIndent(4)))
 	ctx := tr.ctx
 
 	st, keys := util.DeterministicGenesisState(t, 64)
+	debuglog.Testf("st\n%s", dd.Dump(st, dd.WithListBreakLineSize(uint8(0), 16), dd.WithListBreakLineSize(uint64(0), 16), dd.WithIndent(4)))
+	debuglog.Testf("keys\n%s", dd.Dump(keys, dd.WithListBreakLineSize(int(0), 16), dd.WithListBreakLineSize(byte(0), 16), dd.WithIndent(4)))
 	require.NoError(t, service.saveGenesisData(ctx, st))
 	bState := st.Copy()
 
