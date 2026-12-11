@@ -9,7 +9,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Code-Hex/dd"
 	"github.com/OffchainLabs/go-bitfield"
 	mock "github.com/OffchainLabs/prysm/v7/beacon-chain/blockchain/testing"
 	"github.com/OffchainLabs/prysm/v7/beacon-chain/cache"
@@ -51,6 +50,7 @@ import (
 	"github.com/OffchainLabs/prysm/v7/time/slots"
 	"github.com/ethereum/go-ethereum/common"
 	gethtypes "github.com/ethereum/go-ethereum/core/types"
+	dd "github.com/jeppeter/go-dd"
 	"github.com/pkg/errors"
 	logTest "github.com/sirupsen/logrus/hooks/test"
 )
@@ -159,8 +159,8 @@ func TestStore_OnBlockBatch(t *testing.T) {
 	ctx := tr.ctx
 
 	st, keys := util.DeterministicGenesisState(t, 64)
-	debuglog.Testf("st\n%s", dd.Dump(st, dd.WithListBreakLineSize(uint8(0), 16), dd.WithListBreakLineSize(uint64(0), 16), dd.WithIndent(4)))
-	debuglog.Testf("keys\n%s", dd.Dump(keys, dd.WithListBreakLineSize(int(0), 16), dd.WithListBreakLineSize(byte(0), 16), dd.WithIndent(4)))
+	debuglog.Testf("st\n%s", dd.Dump(st, dd.WithMaxDepth(4), dd.WithListBreakLineSize(uint8(0), 16), dd.WithListBreakLineSize(uint64(0), 16), dd.WithIndent(4)))
+	debuglog.Testf("keys\n%s", dd.Dump(keys, dd.WithMaxDepth(4), dd.WithListBreakLineSize(int(0), 16), dd.WithListBreakLineSize(byte(0), 16), dd.WithIndent(4)))
 	require.NoError(t, service.saveGenesisData(ctx, st))
 	bState := st.Copy()
 
