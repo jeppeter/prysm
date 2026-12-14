@@ -15,6 +15,7 @@ import time
 import shutil
 import rlp
 import struct
+import hashlib
 from Crypto.Hash import keccak
 
 
@@ -1211,6 +1212,35 @@ def applychange_handler(args,parser):
     sys.exit(0)
     return
 
+
+def sha256_hash(inb):
+    m = hashlib.sha256()
+    m.update(inb)
+    return m.digest()
+
+
+def sha256hash_handler(args,parser):
+    set_logging(args)
+    outb = b''
+    infile = None
+    if len(args.subnargs) > 0:
+        infile = args.subnargs[0]
+    inb = read_file_bytes(infile)
+    totalidx = 100
+    if len(args.subnargs) > 1:
+        totalidx =  int(args.subnargs[1])
+    idx = 0
+    curinb = inb
+    while idx < totalidx:
+        jdx = 0
+        curinb = curinb + curinb
+        hashval = sha256_hash(curinb)
+        logging.info('[%d] inb %s\noutb %s\n'%(idx,dump_buffer(curinb),dump_buffer(hashval)))
+        idx += 1
+        curinb = hashval
+    sys.exit(0)
+    return
+
 def load_base_parser(parser):
     commandline_fmt='''
     {
@@ -1221,13 +1251,16 @@ def load_base_parser(parser):
         },
         "applychange<%s.applychange_handler>##to give the apply change from input as output by %s##" : {
             "$" : 0
+        },
+        "sha256hash<%s.sha256hash_handler>##infile ... to input files##" : {
+            "$" : "+"
         }
     }
     '''
     lmdfile = os.path.abspath(os.path.join(os.path.dirname(__file__),'..','testing','lmd-ghost','lmd-ghost'))
     if is_windows():
         lmdfile = lmdfile.replace('\\','\\\\')
-    commandline = commandline_fmt%(__name__,lmdfile,__name__,lmdfile)
+    commandline = commandline_fmt%(__name__,lmdfile,__name__,lmdfile,__name__)
     parser.load_command_line_string(commandline)
     return parser
 

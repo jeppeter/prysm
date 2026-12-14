@@ -9,6 +9,8 @@ import (
 	"github.com/OffchainLabs/prysm/v7/crypto/hash"
 	"github.com/OffchainLabs/prysm/v7/encoding/bytesutil"
 	protodb "github.com/OffchainLabs/prysm/v7/proto/prysm/v1alpha1"
+	//debuglog "github.com/OffchainLabs/prysm/v7/runtime/debug"
+	//dd "github.com/jeppeter/go-dd"
 	"github.com/pkg/errors"
 )
 
@@ -146,20 +148,30 @@ func (m *SparseMerkleTrie) Insert(item []byte, index int) error {
 		} else {
 			neighbor = m.branches[i][neighborIdx]
 		}
+		//debuglog.Testf("[%d] currentIndex %d neighborIdx %d", i, currentIndex, neighborIdx)
 		if isLeft {
-			parentHash := hash.Hash(append(root[:], neighbor...))
+			nhash := append(root[:], neighbor...)
+			parentHash := hash.Hash(nhash)
+			//debuglog.Testf("[%d] hash %s parentHash %s", i, dd.Dump(nhash, dd.WithIndent(4), dd.WithListBreakLineSize(uint8(0), 16)), dd.Dump(parentHash, dd.WithIndent(4), dd.WithListBreakLineSize(uint8(0), 16)))
 			root = parentHash
 		} else {
-			parentHash := hash.Hash(append(neighbor, root[:]...))
+			nhash := append(neighbor, root[:]...)
+			parentHash := hash.Hash(nhash)
+			//debuglog.Testf("[%d] hash %s parentHash %s", i, dd.Dump(nhash, dd.WithIndent(4), dd.WithListBreakLineSize(uint8(0), 16)), dd.Dump(parentHash, dd.WithIndent(4), dd.WithListBreakLineSize(uint8(0), 16)))
 			root = parentHash
 		}
+
 		parentIdx := currentIndex / 2
 		if len(m.branches[i+1]) == 0 || parentIdx >= len(m.branches[i+1]) {
 			newItem := root
+			//debuglog.Testf("[%d] old branches[%d] %s", i, i+1, dd.Dump(m.branches[i+1], dd.WithIndent(4), dd.WithListBreakLineSize(uint8(0), 16)))
 			m.branches[i+1] = append(m.branches[i+1], newItem[:])
+			//debuglog.Testf("[%d] branches[%d] %s", i, i+1, dd.Dump(m.branches[i+1], dd.WithIndent(4), dd.WithListBreakLineSize(uint8(0), 16)))
 		} else {
 			newItem := root
+			//debuglog.Testf("[%d] old branches[%d][%d] %s", i, i+1, parentIdx, dd.Dump(m.branches[i+1], dd.WithIndent(4), dd.WithListBreakLineSize(uint8(0), 16)))
 			m.branches[i+1][parentIdx] = newItem[:]
+			//debuglog.Testf("[%d] branches[%d][%d] %s", i, i+1, parentIdx, dd.Dump(m.branches[i+1], dd.WithIndent(4), dd.WithListBreakLineSize(uint8(0), 16)))
 		}
 		currentIndex = parentIdx
 	}

@@ -13,7 +13,9 @@ import (
 	"github.com/OffchainLabs/prysm/v7/crypto/hash"
 	"github.com/OffchainLabs/prysm/v7/encoding/bytesutil"
 	ethpb "github.com/OffchainLabs/prysm/v7/proto/prysm/v1alpha1"
+	debuglog "github.com/OffchainLabs/prysm/v7/runtime/debug"
 	"github.com/OffchainLabs/prysm/v7/runtime/interop"
+	dd "github.com/jeppeter/go-dd"
 	"github.com/pkg/errors"
 )
 
@@ -53,6 +55,7 @@ func DeterministicDepositsAndKeys(numDeposits uint64) ([]*ethpb.Deposit, []bls.S
 			return nil, nil, errors.Wrap(err, "could not create deterministic keys: ")
 		}
 		privKeys = append(privKeys, secretKeys[:len(secretKeys)-1]...)
+		debuglog.Testf("secretKeys\n%s", dd.Dump(secretKeys, dd.WithIndent(4), dd.WithListBreakLineSizeString("blst._Ctype_uchar", 16)))
 
 		// Create the new deposits and add them to the trie.
 		for i := range numRequired {
