@@ -386,7 +386,7 @@ func InitTestFunc() {
 	envstr = os.Getenv("TEST_LOG_FILE")
 	if len(envstr) > 0 {
 		var fp *os.File
-		fp, err = os.OpenFile(envstr, os.O_CREATE|os.O_WRONLY, 0640)
+		fp, err = os.OpenFile(envstr, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0640)
 		if err == nil {
 			fwriter = io.Writer(fp)
 		}

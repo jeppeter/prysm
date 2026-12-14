@@ -159,14 +159,15 @@ func TestStore_OnBlockBatch(t *testing.T) {
 	ctx := tr.ctx
 
 	st, keys := util.DeterministicGenesisState(t, 64)
-	debuglog.Testf("st\n%s", dd.Dump(st, dd.WithMaxDepth(4), dd.WithListBreakLineSize(uint8(0), 16), dd.WithListBreakLineSize(uint64(0), 16), dd.WithIndent(4)))
-	debuglog.Testf("keys\n%s", dd.Dump(keys, dd.WithMaxDepth(4), dd.WithListBreakLineSize(int(0), 16), dd.WithListBreakLineSize(byte(0), 16), dd.WithIndent(4)))
+	//debuglog.Testf("st\n%s", dd.Dump(st, dd.WithMaxDepth(4), dd.WithListBreakLineSize(uint8(0), 16), dd.WithListBreakLineSize(uint64(0), 16), dd.WithIndent(4)))
+	//debuglog.Testf("keys\n%s", dd.Dump(keys, dd.WithMaxDepth(4), dd.WithListBreakLineSize(int(0), 16), dd.WithListBreakLineSize(byte(0), 16), dd.WithIndent(4)))
 	require.NoError(t, service.saveGenesisData(ctx, st))
 	bState := st.Copy()
 
 	var blks []consensusblocks.ROBlock
 	for i := range 97 {
 		b, err := util.GenerateFullBlock(bState, keys, util.DefaultBlockGenConfig(), primitives.Slot(i))
+		debuglog.Testf("[%d]b\n%s", i, dd.Dump(b, dd.WithIndent(4), dd.WithListBreakLineSizeString("uint8", 16)))
 		require.NoError(t, err)
 		wsb, err := consensusblocks.NewSignedBeaconBlock(b)
 		require.NoError(t, err)
