@@ -31,10 +31,10 @@ def get_element(inb,idx):
 def init_zero_hashs():
 	if len(zero_hashs) != 0:
 		return
-	idx = 0
 	zero_hashs.append([])
 	while len(zero_hashs[0]) < 32:
 		zero_hashs[0].append(0)
+	idx = 0
 	while idx < 100:
 		jdx = 0
 		curval = b''

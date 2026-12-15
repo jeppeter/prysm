@@ -55,8 +55,8 @@ func DeterministicDepositsAndKeys(numDeposits uint64) ([]*ethpb.Deposit, []bls.S
 			return nil, nil, errors.Wrap(err, "could not create deterministic keys: ")
 		}
 		privKeys = append(privKeys, secretKeys[:len(secretKeys)-1]...)
-		debuglog.Testf("%d secretKeys\n%s", len(secretKeys), dd.Dump(secretKeys, dd.WithIndent(4), dd.WithListBreakLineSizeString("blst._Ctype_uchar", 16)))
-		debuglog.Testf("%d publicKeys\n%s", len(publicKeys), dd.Dump(publicKeys, dd.WithIndent(4), dd.WithListBreakLineSizeString("blst._Ctype_uchar", 16)))
+		//debuglog.Testf("%d secretKeys\n%s", len(secretKeys), dd.Dump(secretKeys, dd.WithIndent(4), dd.WithListBreakLineSizeString("blst._Ctype_uchar", 16)))
+		//debuglog.Testf("%d publicKeys\n%s", len(publicKeys), dd.Dump(publicKeys, dd.WithIndent(4), dd.WithListBreakLineSizeString("blst._Ctype_uchar", 16)))
 
 		// Create the new deposits and add them to the trie.
 		for i := range numRequired {
@@ -201,6 +201,11 @@ func signedDeposit(
 		WithdrawalCredentials: withdrawalCreds[:],
 		Signature:             secretKey.Sign(sigRoot[:]).Marshal(),
 	}
+
+	debuglog.Testf("secretKey\n%s\ndepositData\n%s",
+		dd.Dump(secretKey, dd.WithIndent(4), dd.WithListBreakLineSizeString("blst._Ctype_uchar", 16)),
+		dd.Dump(depositData, dd.WithIndent(4), dd.WithListBreakLineSizeString("uint8", 16)))
+	debuglog.Testf("sigRoot\n%s", dd.Dump(sigRoot, dd.WithIndent(4), dd.WithListBreakLineSizeString("uint8", 16)))
 
 	deposit := &ethpb.Deposit{
 		Data: depositData,

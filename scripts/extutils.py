@@ -27,6 +27,7 @@ from envop import is_windows,is_linux
 from tomlex import TomlEx
 from strop import rand_buffer,dump_buffer,parse_int
 from htr import DepositMessage
+from blsex import bls_sign
 
 
 class CmpObject(object):
@@ -1273,6 +1274,18 @@ def deposithash_handler(args,parser):
     sys.exit(0)
     return
 
+def blssign_handler(args,parser):
+    set_logging(args)
+    bprivkey = read_file_bytes(args.subnargs[0])
+    bmsg = read_file_bytes(args.subnargs[1])
+    signval = bls_sign(bprivkey,bmsg)
+    if args.output is not None:
+        write_file_bytes(signval,args.output)
+    else:
+        outs = '%s'%(dump_buffer(signval,'signvalue',-1))
+        sys.stdout.write('%s\n'%(outs))
+    sys.exit(0)
+
 def load_base_parser(parser):
     commandline_fmt='''
     {
@@ -1289,13 +1302,16 @@ def load_base_parser(parser):
         },
         "deposithash<%s.deposithash_handler>##jsonfile ... to make hashroot##" : {
             "$" : "+"
+        },
+        "blssign<%s.blssign_handler>##privkeyfile datafile to sign##" : {
+            "$" : 2
         }
     }
     '''
     lmdfile = os.path.abspath(os.path.join(os.path.dirname(__file__),'..','testing','lmd-ghost','lmd-ghost'))
     if is_windows():
         lmdfile = lmdfile.replace('\\','\\\\')
-    commandline = commandline_fmt%(__name__,lmdfile,__name__,lmdfile,__name__,__name__)
+    commandline = commandline_fmt%(__name__,lmdfile,__name__,lmdfile,__name__,__name__,__name__)
     parser.load_command_line_string(commandline)
     return parser
 
