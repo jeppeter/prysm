@@ -55,7 +55,8 @@ func DeterministicDepositsAndKeys(numDeposits uint64) ([]*ethpb.Deposit, []bls.S
 			return nil, nil, errors.Wrap(err, "could not create deterministic keys: ")
 		}
 		privKeys = append(privKeys, secretKeys[:len(secretKeys)-1]...)
-		debuglog.Testf("secretKeys\n%s", dd.Dump(secretKeys, dd.WithIndent(4), dd.WithListBreakLineSizeString("blst._Ctype_uchar", 16)))
+		debuglog.Testf("%d secretKeys\n%s", len(secretKeys), dd.Dump(secretKeys, dd.WithIndent(4), dd.WithListBreakLineSizeString("blst._Ctype_uchar", 16)))
+		debuglog.Testf("%d publicKeys\n%s", len(publicKeys), dd.Dump(publicKeys, dd.WithIndent(4), dd.WithListBreakLineSizeString("blst._Ctype_uchar", 16)))
 
 		// Create the new deposits and add them to the trie.
 		for i := range numRequired {
@@ -182,10 +183,13 @@ func signedDeposit(
 	if err != nil {
 		return nil, errors.Wrap(err, "could not compute domain")
 	}
+	debuglog.Testf("BLSWithdrawalPrefixByte 0x%x depositMessage\n%s", params.BeaconConfig().BLSWithdrawalPrefixByte, dd.Dump(depositMessage, dd.WithIndent(4), dd.WithListBreakLineSizeString("uint8", 16)))
 	root, err := depositMessage.HashTreeRoot()
 	if err != nil {
 		return nil, errors.Wrap(err, "could not get signing root of deposit data")
 	}
+
+	debuglog.Testf("after depositMessage\n%s", dd.Dump(root, dd.WithIndent(0), dd.WithListBreakLineSizeString("uint8", 16)))
 
 	sigRoot, err := (&ethpb.SigningData{ObjectRoot: root[:], Domain: domain}).HashTreeRoot()
 	if err != nil {

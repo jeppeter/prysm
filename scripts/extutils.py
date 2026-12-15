@@ -26,6 +26,7 @@ from fileop import read_file,write_file,make_directory_safe,mktemp_file,read_fil
 from envop import is_windows,is_linux
 from tomlex import TomlEx
 from strop import rand_buffer,dump_buffer,parse_int
+from htr import DepositMessage
 
 
 class CmpObject(object):
@@ -1218,6 +1219,17 @@ def sha256_hash(inb):
     m.update(inb)
     return m.digest()
 
+def out_val(outval):
+    outs = ''
+    outs += '['
+    jdx = 0
+    while jdx < len(outval):
+        if jdx > 0:
+            outs += ','
+        outs += '%d'%(outval[jdx])
+        jdx += 1
+    outs += ']'
+    return outs
 
 def sha256hash_handler(args,parser):
     set_logging(args)
@@ -1231,13 +1243,33 @@ def sha256hash_handler(args,parser):
         totalidx =  int(args.subnargs[1])
     idx = 0
     curinb = inb
+    outs = '[\n'
+    outs += out_val(curinb)
+
+
     while idx < totalidx:
         jdx = 0
         curinb = curinb + curinb
         hashval = sha256_hash(curinb)
         logging.info('[%d] inb %s\noutb %s\n'%(idx,dump_buffer(curinb),dump_buffer(hashval)))
+        outs += ',\n'
+        outs += out_val(hashval)
         idx += 1
         curinb = hashval
+    outs += '\n]'
+    write_file(outs,args.output)
+    sys.exit(0)
+    return
+
+def deposithash_handler(args,parser):
+    set_logging(args)
+    for f in args.subnargs:
+        ins = read_file(f)
+        rdict = json.loads(ins)
+        dm = DepositMessage(rdict)
+        val = dm.hash_root()
+        sys.stdout.write('%s'%(dump_buffer(val,'\n')))
+
     sys.exit(0)
     return
 
@@ -1254,13 +1286,16 @@ def load_base_parser(parser):
         },
         "sha256hash<%s.sha256hash_handler>##infile ... to input files##" : {
             "$" : "+"
+        },
+        "deposithash<%s.deposithash_handler>##jsonfile ... to make hashroot##" : {
+            "$" : "+"
         }
     }
     '''
     lmdfile = os.path.abspath(os.path.join(os.path.dirname(__file__),'..','testing','lmd-ghost','lmd-ghost'))
     if is_windows():
         lmdfile = lmdfile.replace('\\','\\\\')
-    commandline = commandline_fmt%(__name__,lmdfile,__name__,lmdfile,__name__)
+    commandline = commandline_fmt%(__name__,lmdfile,__name__,lmdfile,__name__,__name__)
     parser.load_command_line_string(commandline)
     return parser
 
