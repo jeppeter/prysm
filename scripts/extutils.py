@@ -1268,7 +1268,7 @@ def deposithash_handler(args,parser):
         rdict = json.loads(ins)
         dm = DepositMessage(rdict)
         val = dm.hash_root()
-        sys.stdout.write('%s'%(dump_buffer(val,'\n')))
+        sys.stdout.write('%s'%(dump_buffer(val,'hashroot',-1)))
 
     sys.exit(0)
     return

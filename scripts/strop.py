@@ -45,9 +45,10 @@ def parse_k_value(s):
 def dump_buffer(buf,fmt='',stkidx=1):
     i = 0
     lasti = 0
-    s = ''
-    _,fn,ln,_,_,_ = inspect.stack()[stkidx]
-    s += '[%s:%d] '%(fn,ln)
+    s = ''    
+    if stkidx >= 0:
+        _,fn,ln,_,_,_ = inspect.stack()[stkidx]
+        s += '[%s:%d] '%(fn,ln)
     s += fmt
 
     while buf is not None and i < len(buf):
