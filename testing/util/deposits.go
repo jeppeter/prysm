@@ -82,6 +82,7 @@ func DeterministicDepositsAndKeys(numDeposits uint64) ([]*ethpb.Deposit, []bls.S
 	if err != nil {
 		return nil, nil, errors.Wrap(err, "failed to create deposit trie")
 	}
+	debuglog.Testf("depositTrie\n%s", dd.Dump(depositTrie, dd.WithIndent(4), dd.WithListBreakLineSizeString("uint8", 16)))
 	requestedDeposits := cachedDeposits[:numDeposits]
 	for i := range requestedDeposits {
 		proof, err := depositTrie.MerkleProof(i)
@@ -90,6 +91,7 @@ func DeterministicDepositsAndKeys(numDeposits uint64) ([]*ethpb.Deposit, []bls.S
 		}
 		requestedDeposits[i].Proof = proof
 	}
+	debuglog.Testf("requestedDeposits\n%s", dd.Dump(requestedDeposits, dd.WithIndent(4), dd.WithListBreakLineSizeString("uint8", 16)))
 
 	return requestedDeposits, privKeys[0:numDeposits], nil
 }
@@ -233,6 +235,8 @@ func DepositTrieSubset(sparseTrie *trie.SparseMerkleTrie, size int) (*trie.Spars
 	if size > len(items) {
 		return nil, [][32]byte{}, errors.New("requested a larger tree than amount of deposits")
 	}
+
+	debuglog.Testf("items\n%s", dd.Dump(items, dd.WithIndent(4), dd.WithListBreakLineSizeString("uint8", 16)))
 
 	items = items[:size]
 	depositTrie, err := trie.GenerateTrieFromItems(items, params.BeaconConfig().DepositContractTreeDepth)
@@ -392,6 +396,7 @@ func DeterministicDepositsAndKeysSameValidator(numDeposits uint64) ([]*ethpb.Dep
 	if err != nil {
 		return nil, nil, errors.Wrap(err, "failed to create deposit trie")
 	}
+	debuglog.Testf("depositTrie\n%s", dd.Dump(depositTrie, dd.WithIndent(4), dd.WithListBreakLineSizeString("uint8", 16)))
 	requestedDeposits := cachedDeposits[:numDeposits]
 	for i := range requestedDeposits {
 		proof, err := depositTrie.MerkleProof(i)
